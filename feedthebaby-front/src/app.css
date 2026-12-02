@@ -16,3 +16,13 @@
 :root {
   font-family: "Montserrat", sans-serif;
 }
+
+.quantity-progress {
+  --size: 2.5rem;
+}
+
+@media (min-width: 640px) {
+  .quantity-progress {
+    --size: 3.25rem;
+  }
+}
