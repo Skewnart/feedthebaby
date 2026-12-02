@@ -252,7 +252,7 @@
 </svelte:head>
 
 <div class="flex justify-center">
-	<div class="md:w-3/4 w-full mt-4 mx-4">
+	<div class="md:w-3/4 w-full mt-4 mx-4" class:pb-36={hasPendingChanges} class:pb-20={!hasPendingChanges}>
 		<header class="mt-10 mb-8">
 			<h1 class="text-3xl md:text-4xl font-semibold">Qu'y a-t-il au menu ?</h1>
 			<p class="italic text-lg mt-2">au moins pour le petit</p>
@@ -305,17 +305,21 @@
 					{/each}
 				{/if}
 			</div>
-			<button class="btn btn-primary btn-block my-4" type="button" onclick={openAddPanel}>Ajouter un aliment</button>
-			{#if hasPendingChanges}
-				<button class="btn btn-secondary btn-block mb-4" type="button" onclick={saveAliments} disabled={isSaving}>
-					{isSaving ? 'Sauvegarde…' : 'Sauvegarder'}
-				</button>
-			{/if}
 		{:else}
 			<div class="flex justify-center">
 				<span class="loading loading-spinner text-primary"></span>
 			</div>
 		{/if}
+	</div>
+	<div class="fixed inset-x-0 bottom-0 z-30 flex justify-center border-t border-base-300 bg-base-100 shadow-[0_-4px_12px_rgb(0_0_0_/_0.08)]">
+		<div class="md:w-3/4 w-full mx-4 flex flex-col gap-2 py-3">
+			<button class="btn btn-primary btn-block" type="button" onclick={openAddPanel}>Ajouter un aliment</button>
+			{#if hasPendingChanges}
+				<button class="btn btn-secondary btn-block" type="button" onclick={saveAliments} disabled={isSaving}>
+					{isSaving ? 'Sauvegarde…' : 'Sauvegarder'}
+				</button>
+			{/if}
+		</div>
 	</div>
 </div>
 
