@@ -13,8 +13,34 @@
 		{ type: '25g', title: 'Rectangle (25g)' },
 		{ type: 'yooji', title: 'Yooji' },
 		{ type: 'petits_pots', title: 'Petits pots' },
-		{ type: 'popote', title: 'Popote' }
+		{ type: 'popote', title: 'Popote' },
+		{ type: 'babybio', title: 'Babybio' }
 	] as const;
+	
+	const quantityMaxByType: Record<string, number> = {
+		'10g': 42,
+		'25g': 16,
+		yooji: 8
+	};
+
+	function getQuantityProgress(quantity: number, alimentType: string) {
+		const maxQuantity = quantityMaxByType[alimentType] ?? 4;
+		const cappedQuantity = Math.min(Math.max(quantity, 0), maxQuantity);
+		const orangeThreshold = maxQuantity * (10 / 42);
+		const greenThreshold = maxQuantity / 2;
+		const color = cappedQuantity > greenThreshold
+			? 'primary'
+			: cappedQuantity >= orangeThreshold
+				? 'orange'
+				: 'red';
+
+		return {
+			maxQuantity,
+			cappedQuantity,
+			percentage: (cappedQuantity / maxQuantity) * 100,
+			color
+		};
+	}
 
 	function getTodayDate() {
 		const today = new Date();
@@ -283,14 +309,14 @@
 							{:else}
 								<div class="grid grid-cols-2 gap-3 lg:grid-cols-4" aria-label="Aliments {group.title}">
 									{#each group.aliments as aliment}
-										{@const cappedQuantity = Math.min(Math.max(aliment.quantity, 0), 42)}
+										{@const quantityProgress = getQuantityProgress(aliment.quantity, aliment.aliment_type)}
 										<article class="card relative border border-base-300 bg-base-100 shadow-md transition-colors hover:border-primary">
 											<button class="absolute inset-0 z-0 cursor-pointer rounded-lg text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary" type="button" aria-label="Modifier {aliment.name}" onclick={() => openEditPanel(aliment)}></button>
 											<div class="pointer-events-none relative z-10 flex min-h-32 flex-col justify-between gap-4 p-4">
 												<h3 class="break-words text-center font-semibold">{aliment.name}</h3>
 												<div class="flex w-full flex-nowrap items-center justify-center gap-2">
 													<button class="btn btn-ghost btn-square btn-sm size-8 shrink-0 pointer-events-auto sm:size-12 sm:btn-xl" type="button" aria-label="Diminuer la quantité de {aliment.name}" disabled={aliment.quantity <= 0} onclick={() => changeQuantity(aliment.id, -1)}>-</button>
-													<div class="radial-progress quantity-progress shrink-0" class:text-primary={cappedQuantity > 21} class:text-orange-500={cappedQuantity >= 10 && cappedQuantity <= 21} class:text-red-600={cappedQuantity < 10} style={`--value: ${cappedQuantity / 42 * 100}; --thickness: 3px;`} role="progressbar" aria-label="Quantité restante de {aliment.name}" aria-valuemin="0" aria-valuemax="42" aria-valuenow={cappedQuantity}>{aliment.quantity}</div>
+													<div class="radial-progress quantity-progress shrink-0" class:text-primary={quantityProgress.color === 'primary'} class:text-orange-500={quantityProgress.color === 'orange'} class:text-red-600={quantityProgress.color === 'red'} style={`--value: ${quantityProgress.percentage}; --thickness: 3px;`} role="progressbar" aria-label="Quantité restante de {aliment.name}" aria-valuemin="0" aria-valuemax={quantityProgress.maxQuantity} aria-valuenow={quantityProgress.cappedQuantity}>{aliment.quantity}</div>
 													<button class="btn btn-ghost btn-square btn-sm size-8 shrink-0 pointer-events-auto sm:size-12 sm:btn-xl" type="button" aria-label="Augmenter la quantité de {aliment.name}" onclick={() => changeQuantity(aliment.id, 1)}>+</button>
 													{#if aliment.quantity_change}
 														<span class="font-semibold tabular-nums" class:text-green-800={aliment.quantity_change > 0} class:text-red-800={aliment.quantity_change < 0}>({aliment.quantity_change > 0 ? '+' : ''}{aliment.quantity_change})</span>
